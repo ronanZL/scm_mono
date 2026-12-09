@@ -1,3 +1,5 @@
+> P1更新：本文保留原Demo说明。默认npm run dev已使用真实API工作台，Demo请用根目录npm run dev:demo。实际启动与账号见[根README](../../README.md)。
+
 > P0目录迁移说明：本文件为原Demo使用说明，路径以apps/web为基础；业务一期范围见../../docs/requirements/README.md。正式后端尚未实现。
 
 # PrimeBites · 本地交互 Demo

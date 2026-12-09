@@ -5,3 +5,8 @@ dist/
 *.log
 .env*
 !.env.example
+
+.local/
+coverage/
+*.tsbuildinfo
+dist-demo/

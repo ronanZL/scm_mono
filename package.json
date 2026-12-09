@@ -4,19 +4,37 @@
   "private": true,
   "type": "module",
   "workspaces": [
-    "apps/*"
+    "apps/*",
+    "packages/*"
   ],
   "engines": {
-    "node": "22.x",
-    "npm": "10.x"
+    "node": ">=22.12.0 <25",
+    "npm": ">=10 <12"
   },
   "scripts": {
     "dev": "npm run dev --workspace @scm/web",
-    "build": "npm run build --workspace @scm/web",
-    "typecheck": "npm run typecheck --workspace @scm/web",
-    "lint": "npm run lint --workspace @scm/web",
+    "build": "npm run db:generate && npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
     "test": "npm run test --workspace @scm/web",
     "format": "npm run format --workspace @scm/web",
-    "check": "npm run typecheck && npm run lint && npm test && npm run build"
+    "check": "npm run db:generate && npm run typecheck && npm run lint && npm test && npm run build",
+    "dev:api": "npm run dev --workspace @scm/api",
+    "db:generate": "npm run db:generate --workspace @scm/api",
+    "db:migrate": "npm run db:migrate --workspace @scm/api",
+    "db:local": "node scripts/local-postgres.mjs",
+    "bootstrap": "npm run bootstrap --workspace @scm/api",
+    "test:api": "npm run test --workspace @scm/api",
+    "dev:demo": "npm run dev:demo --workspace @scm/web",
+    "build:demo": "npm run build:demo --workspace @scm/web"
+  },
+  "devDependencies": {
+    "embedded-postgres": "17.6.0-beta.15",
+    "pg": "8.16.3"
+  },
+  "overrides": {
+    "effect": "3.22.6",
+    "deepmerge-ts": "8.0.2",
+    "tinypool": "2.1.2"
   }
 }

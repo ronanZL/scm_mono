@@ -9,7 +9,9 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "lint": "eslint src tests",
-    "format": "prettier --write src/app src/api src/domain src/features src/mocks src/ui src/main.tsx src/styles.css tests"
+    "format": "prettier --write src/app src/api src/domain src/features src/mocks src/ui src/main.tsx src/styles.css tests",
+    "dev:demo": "vite --mode demo --host 127.0.0.1",
+    "build:demo": "tsc --noEmit && vite build --mode demo --outDir dist-demo"
   },
   "dependencies": {
     "@ant-design/icons": "6.1.0",
@@ -19,7 +21,7 @@
     "dayjs": "1.11.13",
     "react": "18.3.1",
     "react-dom": "18.3.1",
-    "react-router-dom": "6.30.3"
+    "react-router-dom": "6.30.6"
   },
   "devDependencies": {
     "@eslint/js": "9.17.0",
@@ -35,6 +37,6 @@
     "typescript": "5.7.3",
     "typescript-eslint": "8.19.1",
     "vite": "6.4.6",
-    "vitest": "3.2.4"
+    "vitest": "3.2.7"
   }
 }

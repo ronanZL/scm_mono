@@ -1,39 +1,58 @@
 # SCM Monorepo
 
-门店供应链一期工程。P0已将原前端Demo迁至apps/web；当前仍为Mock演示，尚无正式API、数据库或真实POS接入。一期业务范围以docs/requirements为准，不以Demo已有页面为准。
+门店供应链一期工程。P1已接入真实PostgreSQL与API，可维护主数据、门店权限和凭证；采购过账、库存流水及付款闭环在P2/P3实现。
+需求以[已确认基线](docs/requirements/CONFIRMED.md)为准，[R01–R05](docs/requirements/PHASE1_RULE_PROPOSALS.md)仍待确认。
 
-## 开发
+## 本地启动
 
-环境基线：Node.js 22.x、npm 10.x。项目根目录运行：
+使用Node.js >=22.12、<25（本轮验证24.9.0）与npm10/11。不要将凭据发到聊天或提交Git。
 
 ```powershell
 npm ci
-npm run dev
-npm run check
+npm run db:generate
+npm run db:local
 ```
 
-开发地址：http://127.0.0.1:5173，端口严格校验。
-根命令转发到 @scm/web；也可运行 npm run dev --workspace @scm/web。
-构建产物：apps/web/dist。仓库只维护根package-lock.json。
+最后一个命令持续运行项目专用PostgreSQL17.6，仅监听127.0.0.1:55432。首次运行创建scm_dev、scm_test及忽略的apps/api/.env、.env.test；已有配置不覆盖。保留该终端，另开终端：
 
-## 结构
+```powershell
+npm run db:migrate
+npm run bootstrap
+npm run dev:api
+```
 
-- apps/web：现有React/TypeScript/Vite前端、组件、Mock与测试。
-- docs/requirements：[需求入口](docs/requirements/README.md)，已确认与待确认分别维护。
-- docs/implementation：[工程规划](docs/implementation/PHASE1_ENGINEERING_PLAN.md)、[P0执行记录](docs/implementation/P0_EXECUTION.md)。
-- docs/pre_design：堂食/外卖预测参考材料，未接入生产。
-- scripts：研究辅助工具，非日常构建流程。
+bootstrap只在空商家库初始化，随机管理密码写入本地[.local/bootstrap.json](.local/bootstrap.json)。登录后可修改密码；修改会撤销全部现有会话。再次执行不会重置已有账号或数据。
+第三个终端：
 
-后端apps/api、worker、共享contracts与预测服务按后续里程碑创建；目前没有占位实现或虚构运行命令。
+```powershell
+npm run dev
+```
 
-## Demo与真实业务的区别
+访问http://127.0.0.1:5173。开发代理将/api转到3001。API开发命令先编译再运行，修改后需重启。Windows重新生成Prisma客户端或更新依赖前先停API/web，避免已加载DLL被占用。Ctrl+C停止各服务；数据库目录.local/postgres持久保留。
 
-[Demo说明](apps/web/README.md)保留演示操作。资金流水、每日摘要等Demo功能不代表纳入一期；现有发票审核驱动采购统计也不能当作一期应付模型。
-P0不修改业务行为，不把演示数据迁成真实门店期初，不自动执行银行付款或向供应商发送信息。
+外部独立PostgreSQL也可使用：按apps/api/.env.example配置，不运行db:local。开发实例和嵌入式包装库仅用于本地，不作为生产部署方案。
 
-## 版本与检查
+## 验证
 
-远端：https://github.com/ronanZL/scm_mono
-迁移前基线标签：p0-demo-baseline。使用独立目录检出标签可复现旧结构，避免覆盖当前工作目录。
-Git忽略node_modules、dist、.research、.env及日志。不要提交真实凭据；允许的配置模板为.env.example。
-构建大包告警列入后续性能工作，不掩盖告警；本阶段检查范围见P0执行记录。
+```powershell
+npm run check
+npm run test:prepare --workspace @scm/api
+npm run test:api
+npm run build:demo
+```
+
+check包含生成客户端、类型、Lint、60项原前端测试及前后端构建。API测试另需scm_test和ALLOW_INTEGRATION_TESTS=true；测试只清理本次唯一夹具，不重置数据库。
+[交付、验证与限制](docs/implementation/P1_EXECUTION.md)；[运行说明](docs/implementation/operations.md)。
+
+## 工程目录
+
+- apps/web：默认真实API工作台；原Demo通过npm run dev:demo显式启动，单独build:demo。
+- apps/api：NestJS服务、Prisma模型/SQL迁移及真实数据库集成测试。
+- packages/contracts：前端公共数据类型；服务端仍独立授权和校验。
+- docs/requirements：已确认、待确认及来源。
+- docs/implementation：[工程路线](docs/implementation/PHASE1_ENGINEERING_PLAN.md)、设计与执行记录。
+- docs/pre_design：预测参考材料，尚未接入业务。
+- scripts/local-postgres.mjs：专用本地数据库启动器。
+
+正式build不包含Demo入口、Mock与重置按钮。vite preview仅供静态预览，没有API代理；部署必须配置同源/api反向代理。
+仓库：https://github.com/ronanZL/scm_mono；历史基线标签p0-demo-baseline。

@@ -1,0 +1,144 @@
+generator client {
+ provider = "prisma-client-js"
+}
+datasource db {
+ provider = "postgresql"
+ url = env("DATABASE_URL")
+}
+model Tenant {
+ id String @id @default(uuid())
+ name String
+ createdAt DateTime @default(now())
+}
+model Store {
+ id String @id @default(uuid())
+ tenantId String
+ name String
+ currency String @default("USD")
+ timeZone String @default("America/New_York")
+ version Int @default(1)
+ createdAt DateTime @default(now())
+ @@unique([tenantId, name])
+ @@index([tenantId])
+}
+model User {
+ id String @id @default(uuid())
+ tenantId String
+ email String @unique
+ name String
+ passwordHash String
+ active Boolean @default(true)
+ createdAt DateTime @default(now())
+}
+model Role {
+ id String @id @default(uuid())
+ tenantId String
+ name String
+ capabilities String[]
+ version Int @default(1)
+ @@unique([tenantId,name])
+}
+model Grant {
+ id String @id @default(uuid())
+ tenantId String
+ userId String
+ storeId String
+ roleId String
+ @@unique([userId,storeId,roleId])
+ @@index([tenantId,storeId])
+}
+model Session {
+ id String @id
+ userId String
+ csrfToken String
+ expiresAt DateTime
+ createdAt DateTime @default(now())
+ @@index([userId])
+}
+model LoginAttempt {
+ key String @id
+ count Int @default(0)
+ blockedUntil DateTime?
+ windowStart DateTime @default(now())
+}
+model MasterRecord {
+ id String @id @default(uuid())
+ tenantId String
+ storeId String
+ kind String
+ code String
+ data Json
+ version Int @default(1)
+ active Boolean @default(true)
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+ @@unique([tenantId,storeId,kind,code])
+ @@index([tenantId,storeId,kind,id])
+}
+model Agreement {
+ id String @id @default(uuid())
+ tenantId String
+ storeId String
+ supplierId String
+ itemId String
+ unitId String
+ validFrom DateTime @db.Date
+ validTo DateTime @db.Date
+ priceBasisQuantity Decimal @db.Decimal(24,6)
+ priceBasisAmount Decimal @db.Decimal(24,6)
+ currency String
+ version Int @default(1)
+ active Boolean @default(true)
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+ @@index([tenantId,storeId,supplierId,itemId,validFrom])
+}
+model Budget {
+ id String @id @default(uuid())
+ tenantId String
+ storeId String
+ month String
+ currency String
+ amount Decimal @db.Decimal(24,6)
+ enabled Boolean @default(true)
+ version Int @default(1)
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+ @@unique([tenantId,storeId,month])
+}
+model AuditEvent {
+ id String @id @default(uuid())
+ tenantId String
+ storeId String
+ actorId String
+ action String
+ entityId String
+ before Json?
+ after Json?
+ createdAt DateTime @default(now())
+ @@index([tenantId,storeId,createdAt])
+}
+model Operation {
+ id String @id @default(uuid())
+ tenantId String
+ actorId String
+ storeId String
+ key String
+ requestHash String
+ result Json
+ createdAt DateTime @default(now())
+ @@unique([tenantId,actorId,key])
+}
+model Attachment {
+ id String @id @default(uuid())
+ tenantId String
+ storeId String
+ actorId String
+ originalName String
+ storageKey String
+ mimeType String
+ size Int
+ sha256 String
+ createdAt DateTime @default(now())
+ @@index([tenantId,storeId])
+}

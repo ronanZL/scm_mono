@@ -1,0 +1,37 @@
+name: checks
+on: [push, pull_request]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: scm_test
+          POSTGRES_PASSWORD: test-only-ci-password
+          POSTGRES_DB: scm_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U scm_test -d scm_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.9.0'
+          cache: npm
+      - run: npm ci
+      - name: Configure isolated test database
+        run: |
+          cat > apps/api/.env.test <<'EOF'
+          DATABASE_URL=postgresql://scm_test:test-only-ci-password@127.0.0.1:5432/scm_test?schema=public
+          ALLOW_INTEGRATION_TESTS=true
+          APP_ORIGIN=http://127.0.0.1:5173
+          STORAGE_DIR=../../.local/test-uploads
+          EOF
+      - run: npm run check
+        env:
+          DATABASE_URL: postgresql://scm_test:test-only-ci-password@127.0.0.1:5432/scm_test?schema=public
+      - run: npm run test:prepare --workspace @scm/api
+      - run: npm run test:api
+      - run: npm run build:demo
