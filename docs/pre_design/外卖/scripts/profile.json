@@ -1,0 +1,8 @@
+{
+  "channel": "delivery",
+  "metrics": [
+    "completed_orders",
+    "ordering_users",
+    "delivery_guests"
+  ]
+}

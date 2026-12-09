@@ -1,0 +1,70 @@
+@import '../../theme/tokens/variables.less';
+
+.msu-select {
+  // 勿使用 :global()：本文件非 CSS Modules，会生成非法选择器导致整段规则被浏览器丢弃
+  .ant-select-selector {
+    padding: 0 12px !important;
+  }
+
+  // Select 组件样式
+  &.ant-select-sm {
+    .ant-select-selection-item {
+      font-size: 14px!important;
+    }
+
+    .ant-select-selection-placeholder {
+      font-size: 14px!important;
+    }
+  }
+
+  &.ant-select-lg {
+    .ant-select-selection-item {
+      font-size: 16px!important;
+    }
+
+    .ant-select-selection-placeholder {
+      font-size: 16px!important;
+    }
+  }
+}
+
+
+.msu-select-popup {
+  .ant-select-item {
+    font-weight: 500;
+  }
+}
+
+.msu-select-popup-small {
+  .ant-select-item {
+    padding: 10px 12px;
+    min-height: 44px;
+    height: 44px;
+  }
+}
+
+.msu-select-popup-middle {
+  .ant-select-item {
+    padding: 12px 16px;
+    min-height: 48px!important;
+    height: 48px!important;
+  }
+}
+
+.msu-select-popup-large {
+  .ant-select-item {
+    padding: 14px 16px;
+    min-height: 56px!important;
+    height: 56px!important;
+    font-size: 16px;
+    line-height: 28px;
+  }
+
+  .createValue {
+    font-size: 16px;
+  }
+
+  .createText {
+    font-size: 14px;
+  }
+}

@@ -1,0 +1,55 @@
+// 可勾选 / 可删除模式下的外部区域：padding 12px，hover 时背景 #000 4%
+.msu-checkable-tag-wrapper,
+.msu-tag-wrapper {
+  display: inline-flex;
+  align-items: center;
+  padding: 12px;
+  border-radius: 12px;
+  transition: background-color 0.2s;
+
+  &:hover {
+    background-color: rgba(0, 0, 0, 0.04);
+  }
+}
+
+.msu-tag-wrapper {
+  gap: 4px;
+}
+
+// 可勾选模式下 label（复选框 + Tag）的布局
+.msu-checkable-tag-wrapper {
+  gap: 12px;
+  cursor: pointer;
+  margin-bottom: 0;
+}
+
+// 可勾选+可删除时内部的 label，无 padding（由外层 .msu-tag-wrapper 提供）
+.msu-tag-wrapper .msu-tag-checkable-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  margin-bottom: 0;
+}
+
+// Tag 右侧 margin 规则：
+// - 仅可勾选（checked 且无关闭按钮）：右侧 margin 0
+// - 有关闭按钮时（仅可删除 / 可勾选+可删除）：右侧 margin 4px，与关闭按钮间距
+.msu-checkable-tag-wrapper .msu-tag {
+  margin-right: 0;
+}
+
+.msu-tag-wrapper > .msu-tag,
+.msu-tag-wrapper .msu-tag-checkable-label .msu-tag {
+  margin-right: 4px;
+}
+
+// 关闭按钮（外侧）
+.msu-tag-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: rgba(0, 0, 0, 0.45);
+  font-size: 16px;
+}

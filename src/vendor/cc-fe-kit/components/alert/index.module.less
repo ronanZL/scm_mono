@@ -1,0 +1,66 @@
+.filled {
+  padding: 20px 24px;
+  border: none;
+
+  :global(.ant-alert-icon) {
+    margin-top: 3px;
+    font-size: 22px;
+
+    svg {
+      width: 22px;
+      height: 22px;
+    }
+  }
+
+  :global(.ant-alert-close-icon) {
+    font-size: 18px;
+
+    svg {
+      width: 18px;
+      height: 18px;
+    }
+  }
+}
+
+/* 深色：实色背景、白色文字，对应 type 的配色 */
+.dark {
+  border: none;
+
+  :global(.ant-alert-message),
+  :global(.ant-alert-description),
+  :global(.ant-alert-icon) {
+    color: #fff;
+  }
+
+  :global(.ant-alert-close-icon) {
+    color: #fff;
+    font-size: 18px;
+
+    svg {
+      width: 18px;
+      height: 18px;
+      color: #fff;
+      fill: #fff;
+    }
+  }
+
+  &:global(.ant-alert-error) {
+    background: #ff4d4f;
+    color: #fff;
+  }
+
+  &:global(.ant-alert-info) {
+    background: #1677ff;
+    color: #fff;
+  }
+
+  &:global(.ant-alert-success) {
+    background: #52c41a;
+    color: #fff;
+  }
+
+  &:global(.ant-alert-warning) {
+    background: #faad14;
+    color: #fff;
+  }
+}

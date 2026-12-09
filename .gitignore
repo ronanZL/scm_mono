@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.research/
+.firecrawl/
+*.log
+.env*
+!.env.example

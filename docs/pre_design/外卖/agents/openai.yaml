@@ -1,0 +1,4 @@
+interface:
+  display_name: "外卖客流与事件影响报告"
+  short_description: "按可比营业日与来源明确的参考系数，展示外卖客流、订单及营业额的事件影响"
+  default_prompt: "使用 $forecast-delivery-traffic，按已有授权数据生成外卖分时客流、订单和营业额报告；用户允许时加入历史及行业参考情景，交付事件对照HTML、同版Markdown和独立影响表。"

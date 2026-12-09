@@ -1,0 +1,31 @@
+.text{
+  font-size: 14px;
+  line-height: 1.5;
+
+  ins{
+    cursor: pointer;
+    user-select: none;
+  }
+
+  &.singleLine{
+    display: flex;
+    overflow: hidden;
+
+    .singleText{
+      width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+}
+
+.tooltipIcon{
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.icon{
+  color: #00000040
+}

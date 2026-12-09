@@ -1,0 +1,37 @@
+{
+  "schema_version": "report-request-1.0",
+  "authorized": true,
+  "report_mode": "reference_scenario",
+  "allow_reference_assumptions": true,
+  "channels": [
+    "dine_in",
+    "delivery"
+  ],
+  "format": "中餐",
+  "forecast_start": "2026-09-14",
+  "forecast_end": "2026-09-20",
+  "data_as_of": "2026-09-14T08:00:00+08:00",
+  "reference_end_date": "2026-09-13",
+  "dataset_path": "demo_dataset.json.gz",
+  "series_bundle_path": "demo_series.json.gz",
+  "priors_path": "../assets/operating-event-priors.json",
+  "allow_conditioned_reference": true,
+  "event_cases": {
+    "EV-019": "coupon",
+    "EV-020": "group",
+    "EV-021": "competitor",
+    "EV-022": "district_event",
+    "EV-023": "heavy_rain"
+  },
+  "booking_components": {
+    "EV-020": {
+      "confirmed_units": 20,
+      "fulfillment_probability": 0.95,
+      "baseline_included_units": 6,
+      "displaced_units": 4,
+      "net_table_orders": 3,
+      "basis_note": "预订20人已确认；95%/6人/4人/净增3桌为用户要求的本次测试假设，不是已核验兑现事实"
+    }
+  },
+  "reuse_slot_schedule_from_date": "2026-09-15"
+}

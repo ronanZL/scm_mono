@@ -1,0 +1,6 @@
+{
+  "channel": "dine_in",
+  "metrics": [
+    "dine_in_guests"
+  ]
+}

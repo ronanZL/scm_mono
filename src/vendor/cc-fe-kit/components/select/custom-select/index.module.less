@@ -1,0 +1,382 @@
+// 复用 custom-input 的样式结构
+.custom {
+  display: inline-block;
+  align-items: center;
+  position: relative;
+  cursor: pointer;
+
+  // Select 组件样式
+  :global {
+    .ant-select {
+      width: 100%;
+
+      .ant-select-selector {
+        border: none !important;
+        // padding: 0 16px !important;
+        background: transparent !important;
+        box-shadow: none !important;
+
+        .ant-select-selection-search {
+          left: 0 !important;
+          right: 0 !important;
+        }
+
+        .ant-select-selection-item {
+          padding: 0 !important;
+          line-height: 24px;
+        }
+
+        .ant-select-selection-placeholder {
+          padding: 0 !important;
+          color: #00000040;
+        }
+      }
+
+      // 清除按钮
+      .ant-select-clear {
+        background: transparent;
+        right: 16px;
+        font-size: 16px;
+        color: #00000040;
+
+        &:hover {
+          color: 00000040;
+        }
+        // margin-top: -18px;
+      }
+
+      // 下拉箭头
+      .ant-select-arrow {
+        display: none;
+        right: 12px;
+        color: #00000040;
+        // margin-top: -18px;
+      }
+    }
+
+    // 下拉菜单样式
+    .ant-select-dropdown {
+      .ant-select-item {
+        &.ant-select-item-option-selected {
+          background: #f3f9ff;
+          // font-weight: 600;
+          color: #1677ff;
+        }
+
+        // &:hover {
+        //   background: #f3f9ff;
+        // }
+      }
+    }
+  }
+
+  &.small {
+    height: 48px;
+    font-size: 14px;
+
+    .downIcon {
+      color: #00000040;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    :global {
+      .ant-select-selector {
+        padding: 0 12px !important;
+      }
+
+      .ant-select-selection-wrap {
+        transform: translateY(10px) !important;
+      }
+
+      .ant-select-selection-placeholder {
+        font-size: 14px;
+      }
+    }
+  }
+  &.middle {
+    height: 56px;
+    font-size: 16px;
+
+    .downIcon {
+      color: #00000040;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    :global {
+
+      .ant-select-selector {
+        padding: 0 12px !important;
+      }
+
+      .ant-select-selection-wrap {
+        transform: translateY(12px) !important;
+      }
+    }
+  }
+  &.large {
+    height: 64px;
+    font-size: 16px;
+
+    .downIcon {
+      color: #00000040;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    :global {
+      .ant-select-selector {
+        padding: 0 16px !important;
+      }
+
+      .ant-select-selection-wrap {
+        transform: translateY(12px) !important;
+      }
+    }
+  }
+
+  &:hover {
+    .suffixShow {
+      opacity: 0;
+    }
+  }
+
+  .input {
+    border-radius: 12px;
+    border: 1px solid #d9d9d9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: border-color 0.3s;
+
+    &:hover {
+      border-color: #1890ff;
+    }
+
+    &:focus-within {
+      border-color: #1890ff;
+      box-shadow: 0 0 0 2px rgba(22, 119, 255, 10%);
+    }
+
+
+  }
+
+  // 当 Select 聚焦时改变边框颜色
+  .input:has(.ant-select-focused) {
+    border-color: #1890ff;
+  }
+
+  .input:has(.custom-form-error) {
+    border-color: #ff4d4f;
+  }
+
+  .label {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    right:0;
+    display: flex;
+    align-items: center;
+    pointer-events: none;
+    transition: all 0.3s;
+    background-color: transparent;
+    z-index: 1;
+    border-radius: 12px;
+  }
+
+  .labelContent {
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: start;
+    height: 100%;
+    transform-origin: top left;
+  }
+
+  .labelText {
+    transition: all 0.3s;
+    font-weight: 400;
+    color: #000000a6;
+    padding: 0 12px;
+    border-radius: 20px;
+    overflow: hidden;
+    white-space: nowrap;
+    line-height: 22px;
+  }
+
+  &.large .labelText {
+    padding: 0 16px;
+  }
+
+  .required {
+    &::after {
+      display: inline-block;
+      margin-inline-start: 4px;
+      color: #ff4d4f;
+      font-family: SimSun, sans-serif;
+      line-height: 1;
+      content: '*';
+    }
+  }
+
+  .disabledMask {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 5%);
+    z-index: 11;
+    border-radius: 12px;
+  }
+}
+
+// 创建选项样式
+.createOption {
+  display: flex;
+  align-items: center;
+  // justify-content: space-between;
+  width: 100%;
+  margin-bottom: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #f00 !important;
+
+  &.small {
+    font-size: 16px;
+  }
+  &.middle {
+    font-size: 16px;
+  }
+  &.large {
+    font-size: 20px;
+  }
+
+  .createValue {
+    // flex: 1;
+    color: rgba(0, 0, 0, 88%);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .createText {
+    color: rgba(0, 0, 0, 45%);
+    margin-left: 8px;
+    flex-shrink: 0;
+  }
+}
+
+// 创建提示文本
+.createHint {
+  padding: 12px 16px;
+  text-align: center;
+  color: rgba(0, 0, 0, 65%);
+  font-size: 14px;
+}
+
+// 空数据文本
+.emptyText {
+  padding: 32px 0;
+  text-align: center;
+  color: rgba(0, 0, 0, 25%);
+  font-size: 14px;
+}
+
+.disabledText {
+  color: #00000040 !important;
+}
+
+.selectPopup {
+  :global {
+    .rc-virtual-list-holder-inner {
+      gap: 0 !important;
+
+      .ant-select-item {
+        margin-bottom: 4px !important;
+
+        &:last-child {
+          margin-bottom: 0 !important;
+        }
+      }
+    }
+
+    .create-option {
+      position: relative;
+      margin-bottom: 8px;
+
+      &::after {
+        content: '';
+        position: absolute;
+        bottom: -4px;
+        left: 0;
+        width: 100%;
+        height: 1px;
+        background: rgba(0, 0, 0, 6%) !important;
+      }
+    }
+
+
+    .ant-select-item {
+
+
+      &.ant-select-item-option-selected {
+        background: #f3f9ff;
+        color: #1677ff;
+      }
+
+      &:hover {
+        background: #f3f9ff;
+      }
+    }
+  }
+}
+
+.suffix {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  z-index: 12;
+  color: #00000073;
+  position: absolute;
+  right: 16px;
+  top: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+
+.suffixShow {
+  opacity: 1;
+}
+
+.selectPopup-small {
+  :global {
+    .ant-select-item {
+      padding: 10px 12px;
+      min-height: 48px!important;
+      height: 48px!important;
+    }
+  }
+}
+
+.selectPopup-middle {
+  :global {
+    .ant-select-item {
+      padding: 12px 16px;
+      min-height: 56px!important;
+      height: 56px!important;
+    }
+  }
+}
+
+.selectPopup-large {
+  :global {
+    .ant-select-item {
+      padding: 14px 16px;
+      min-height: 64px!important;
+      height: 64px!important;
+    }
+  }
+}

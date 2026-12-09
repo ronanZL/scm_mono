@@ -1,0 +1,27 @@
+@import '../../theme/tokens/variables.less';
+
+// antd：danger + text 在 :active 时误用 colorErrorHover 作为文字色，应对齐 theme 的 colorErrorActive
+:global {
+  .ant-btn.ant-btn-color-dangerous.ant-btn-variant-text:not(:disabled):not(.ant-btn-disabled):active {
+    color: @color-error-active !important;
+    border: 1px solid #FFA39E !important;
+    background-color: #FFF2F0 !important;
+  }
+}
+
+.softBtn {
+  background-color: @Button-colorPrimaryBgSoft;
+  color: @Color-Brand-Primary-colorPrimary;
+  border: none;
+
+  &:hover {
+    background-color: @Button-colorPrimaryHoverSoft !important;
+    color: @Color-Brand-Primary-colorPrimaryHover;
+  }
+
+  &:active {
+    background-color: @Button-colorPrimaryActiveSoft !important;
+    color: @Color-Brand-Primary-colorPrimaryActive;
+  }
+}
+

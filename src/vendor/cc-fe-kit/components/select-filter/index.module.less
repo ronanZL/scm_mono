@@ -1,0 +1,249 @@
+@import "../../theme/tokens/variables.less";
+
+.customSelect {
+  position: relative;
+  user-select: none;
+  display: inline-block;
+  // margin-right: 8px;
+
+  .selectHeader {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0 var(--filter-padding, 20px);
+    height: 48px;
+    background: var(--filter-background, rgba(0, 0, 0, 4%));
+    border: none;
+    border-radius: 24px;
+    cursor: pointer;
+    transition: all 0.3s;
+    width: fit-content;
+
+    &:hover {
+      background: var(--filter-hover-background, rgba(0, 0, 0, 6%));
+    }
+
+    &:active {
+      background: rgba(0, 0, 0, 15%);
+    }
+
+    &.selectHeaderOpen {
+      background: rgba(0, 0, 0, 15%);
+    }
+  }
+
+  .selectLabel {
+    font-size: var(--filter-font-size, 16px);
+    color: rgba(0, 0, 0, 65%);
+    font-weight: 400;
+    white-space: nowrap;
+  }
+
+  .selectValue {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--filter-font-size, 16px);
+    color: rgba(0, 0, 0, 88%);
+    font-weight: 600;
+  }
+
+  .placeholder {
+    color: #8c8c8c;
+    font-weight: 400;
+  }
+
+  .selectIcons {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: 8px;
+  }
+
+  .clearIcon {
+    color: rgba(0, 0, 0, 15%);
+    font-size: 18px;
+    transition: color 0.3s;
+    margin-left: 4px;
+
+    &:hover {
+      color: rgba(0, 0, 0, 25%);
+    }
+  }
+
+  .arrowIcon {
+    color: rgba(0, 0, 0, 25%);
+    font-size: 12px;
+    transition: transform 0.3s;
+
+    &.arrowOpen {
+      transform: rotate(180deg);
+    }
+  }
+
+  .selectDropdown {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    background: #fff;
+    box-shadow:
+      0 6px 16px 0 rgba(0, 0, 0, 8%),
+      0 3px 6px -4px rgba(0, 0, 0, 12%),
+      0 9px 28px 8px rgba(0, 0, 0, 5%);
+    z-index: 1050;
+    overflow: hidden;
+    animation: slide-down 0.2s ease-out;
+    width: max-content;
+    min-width: 100px;
+    border-radius: 16px;
+    padding: 8px;
+  }
+
+  .searchBox {
+    margin-bottom: 8px;
+    // padding: 8px 12px;
+    // border-bottom: 1px solid #f0f0f0;
+  }
+
+  .searchInput {
+    width: 100%;
+    min-width: 180px;
+    padding: 6px 12px;
+    border: 1px solid #d9d9d9;
+    border-radius: 6px;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.3s;
+
+    &:focus {
+      border-color: #4096ff;
+    }
+
+    &::placeholder {
+      color: #bfbfbf;
+    }
+  }
+
+  .optionList {
+    max-height: 256px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex-shrink: 0;
+
+    &::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background: rgba(0, 0, 0, 15%);
+      border-radius: 3px;
+
+      &:hover {
+        background: rgba(0, 0, 0, 25%);
+      }
+    }
+  }
+
+  .optionItem {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+    padding: 0 12px;
+    cursor: pointer;
+    color: rgba(0, 0, 0, 88%);
+    transition: background 0.2s;
+    border-radius: 12px;
+    height: 48px;
+    flex-shrink: 0;
+    font-size: var(--filter-font-size, 16px);
+    font-weight: 500;
+
+    &:hover {
+      background: #f5f5f5;
+    }
+
+    &.optionDisabled {
+      color: rgba(0, 0, 0, 25%);
+      cursor: not-allowed;
+
+      &:hover {
+        background: transparent;
+      }
+    }
+
+    :global {
+      .ant-radio-wrapper {
+        padding: 0;
+        margin: 0;
+      }
+    }
+  }
+
+  .checkIcon {
+    color: #1677ff;
+    font-size: 12px;
+  }
+
+  .emptyData {
+    padding: 32px 0;
+    text-align: center;
+    color: rgba(0, 0, 0, 25%);
+    font-size: 14px;
+  }
+
+  .selectAllFooter {
+    border-top: 1px solid #f0f0f0;
+    padding: 8px 12px;
+  }
+
+  .selectAllButton {
+    padding: 6px 12px;
+    text-align: center;
+    color: #1677ff;
+    font-size: 14px;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: background 0.2s;
+
+    &:hover {
+      background: #f0f7ff;
+    }
+
+    &:active {
+      background: #e6f4ff;
+    }
+  }
+
+  &.disabled {
+    .selectHeader {
+      background: #f5f5f5;
+      cursor: not-allowed;
+      opacity: 0.6;
+
+      &:hover {
+        background: #f5f5f5;
+      }
+    }
+
+    .selectLabel,
+    .selectValue {
+      color: rgba(0, 0, 0, 25%);
+    }
+  }
+}
+
+@keyframes slide-down {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
