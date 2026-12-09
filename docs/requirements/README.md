@@ -32,7 +32,7 @@ S20已确认安全库存加到预测需求、同一事件只计算一次、预�
 
 ## 一期工程路线
 
-[一期工程规划](../implementation/PHASE1_ENGINEERING_PLAN.md)：同项目渐进拆分前后端、P0–P6交付与R01–R05并行确认节点。当前仅规划，未执行目录迁移或代码开发；技术建议不替代业务批准。
+[一期工程规划](../implementation/PHASE1_ENGINEERING_PLAN.md)：同项目渐进拆分前后端、P0–P6交付与R01–R05并行确认节点。P0已实施前端迁移和技术设计，见[执行记录](../implementation/P0_EXECUTION.md)；未实现后端，技术设计不替代业务批准。
 
 ## 与现有工程文档的关系
 
