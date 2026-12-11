@@ -1,6 +1,192 @@
 generator client {
  provider = "prisma-client-js"
 }
+model ForecastRun {
+ id String @id @default(uuid())
+ tenantId String
+ storeId String
+ sourceKey String
+ channel String
+ status String
+ input Json
+ output Json
+ inputHash String
+ modelDigest String
+ createdAt DateTime @default(now())
+ @@unique([tenantId,storeId,sourceKey])
+}
+model PlanningPolicy {
+ id String @id @default(uuid())
+ tenantId String
+ storeId String
+ warehouseId String
+ itemId String
+ version Int @default(1)
+ input Json
+ @@unique([tenantId,storeId,warehouseId,itemId])
+}
+model PlanningInbound {
+ id String @id @default(uuid())
+ tenantId String
+ storeId String
+ sourceType String
+ sourceId String
+ expectedDate DateTime @db.Date
+ reason String
+ attachmentId String
+ version Int @default(1)
+ updatedAt DateTime @updatedAt
+ @@unique([tenantId,storeId,sourceType,sourceId])
+}
+model PlanningSuggestion {
+ id String @id @default(uuid())
+ tenantId String
+ storeId String
+ status String @default("DRAFT")
+ version Int @default(1)
+ input Json
+ snapshot Json
+ snapshotHash String
+ confirmation Json?
+ createdAt DateTime @default(now())
+}
+
+model PosConnection {
+ id String @id @default(uuid())
+ tenantId String
+ storeId String
+ code String
+ externalStoreId String
+ mode String @default("LOCAL_CONTRACT")
+ version Int @default(1)
+ cursor String?
+ createdAt DateTime @default(now())
+ @@unique([tenantId,storeId,code])
+}
+model PosBatch {
+ id String @id @default(uuid())
+ tenantId String
+ storeId String
+ connectionId String
+ sourceBatchId String
+ requestHash String
+ raw Json
+ result Json
+ createdAt DateTime @default(now())
+ @@unique([connectionId,sourceBatchId])
+}
+model PosEvent {
+ id String @id @default(uuid())
+ tenantId String
+ storeId String
+ connectionId String
+ batchId String
+ externalId String
+ payloadHash String
+ raw Json
+ status String
+ error String?
+ orderId String?
+ resolution Json?
+ createdAt DateTime @default(now())
+ @@unique([connectionId,externalId])
+ @@index([tenantId,storeId,status])
+}
+model PosOrder {
+ id String @id @default(uuid())
+ tenantId String
+ storeId String
+ connectionId String
+ externalId String
+ sourceVersion Int
+ payloadHash String
+ eventId String
+ businessDate DateTime @db.Date
+ sourceUpdatedAt DateTime
+ status String
+ currency String
+ createdAt DateTime @default(now())
+ @@unique([connectionId,externalId])
+ @@index([tenantId,storeId,businessDate])
+}
+model PosLine {
+ id String @id @default(uuid())
+ tenantId String
+ storeId String
+ orderId String
+ externalId String
+ menuKey String
+ quantity Decimal @db.Decimal(24,6)
+ preparedQuantity Decimal? @db.Decimal(24,6)
+ consumedQuantity Decimal @default(0) @db.Decimal(24,6)
+ gross Decimal @db.Decimal(24,6)
+ discount Decimal @db.Decimal(24,6)
+ refund Decimal @db.Decimal(24,6)
+ tax Decimal @db.Decimal(24,6)
+ tip Decimal @db.Decimal(24,6)
+ recipe Json?
+ error String?
+ createdAt DateTime @default(now())
+ @@unique([orderId,externalId])
+}
+model PosBom {
+ id String @id @default(uuid())
+ tenantId String
+ storeId String
+ connectionId String
+ menuKey String
+ revision Int
+ name String
+ components Json
+ createdAt DateTime @default(now())
+ @@unique([connectionId,menuKey,revision])
+}
+model PosConsumption {
+ id String @id @default(uuid())
+ tenantId String
+ storeId String
+ lineId String
+ eventId String
+ layerId String
+ inventoryEntryId String @unique
+ quantity Decimal @db.Decimal(24,6)
+ cost Decimal @db.Decimal(24,6)
+ returnedQuantity Decimal @default(0) @db.Decimal(24,6)
+ returnedCost Decimal @default(0) @db.Decimal(24,6)
+ createdAt DateTime @default(now())
+ @@index([tenantId,storeId,lineId])
+}
+model PosMaterialReturn {
+ id String @id @default(uuid())
+ tenantId String
+ storeId String
+ consumptionId String
+ quantity Decimal @db.Decimal(24,6)
+ status String @default("DRAFT")
+ disposition String
+ reason String
+ attachmentId String
+ businessDate DateTime @db.Date
+ version Int @default(1)
+ cost Decimal? @db.Decimal(24,6)
+ inventoryLayerId String?
+ createdAt DateTime @default(now())
+}
+model PosRefund {
+ id String @id @default(uuid())
+ tenantId String
+ storeId String
+ connectionId String
+ orderId String
+ externalId String
+ externalLineId String
+ amount Decimal @db.Decimal(24,6)
+ sourceVersion Int
+ eventId String
+ createdAt DateTime @default(now())
+ @@unique([connectionId,externalId])
+ @@index([tenantId,storeId,orderId])
+}
 datasource db {
  provider = "postgresql"
  url = env("DATABASE_URL")
@@ -141,4 +327,270 @@ model Attachment {
  sha256 String
  createdAt DateTime @default(now())
  @@index([tenantId,storeId])
+}
+
+model PurchasePolicy {
+ id String @id @default(uuid())
+ tenantId String
+ storeId String @unique
+ taxInCost Boolean
+ rounding String
+ version Int @default(1)
+ updatedAt DateTime @updatedAt
+}
+model Purchase {
+ id String @id @default(uuid())
+ tenantId String
+ storeId String
+ supplierId String
+ warehouseId String
+ businessDate DateTime @db.Date
+ currency String
+ status String @default("DRAFT")
+ version Int @default(1)
+ input Json
+ snapshot Json
+ payable Decimal @db.Decimal(24,6)
+ budget Decimal @db.Decimal(24,6)
+ cost Decimal @db.Decimal(24,6)
+ createdAt DateTime @default(now())
+ postedAt DateTime?
+ orderId String?
+ budgetMonth String?
+ @@index([tenantId,storeId,id])
+}
+
+model ProcurementConfig {
+ id String @id @default(uuid())
+ tenantId String
+ storeId String @unique
+ requireOrder Boolean
+ requireRequest Boolean
+ autoReceive Boolean
+ version Int @default(1)
+}
+model ProcurementRequest {
+ id String @id @default(uuid())
+ tenantId String
+ storeId String
+ status String @default("DRAFT")
+ version Int @default(1)
+ input Json
+ createdAt DateTime @default(now())
+}
+model ProcurementOrder {
+ id String @id @default(uuid())
+ tenantId String
+ storeId String
+ requestId String? @unique
+ status String @default("DRAFT")
+ version Int @default(1)
+ businessDate DateTime @db.Date
+ budgetMonth String
+ input Json
+ snapshot Json
+ reserved Decimal @default(0) @db.Decimal(24,6)
+ createdAt DateTime @default(now())
+ @@index([tenantId,storeId,budgetMonth])
+}
+model ProcurementOrderLine {
+ id String @id @default(uuid())
+ tenantId String
+ storeId String
+ orderId String
+ position Int
+ quantity Decimal @db.Decimal(24,6)
+ received Decimal @default(0) @db.Decimal(24,6)
+ released Decimal @default(0) @db.Decimal(24,6)
+ snapshot Json
+ @@unique([orderId,position])
+}
+model OrderBudgetEvent {
+ id String @id @default(uuid())
+ tenantId String
+ storeId String
+ orderId String
+ purchaseId String?
+ kind String
+ month String
+ reservedDelta Decimal @db.Decimal(24,6)
+ createdAt DateTime @default(now())
+}
+model ProcurementShipment {
+ id String @id @default(uuid())
+ tenantId String
+ storeId String
+ orderId String
+ externalId String
+ payload Json
+ payloadHash String
+ status String @default("PENDING")
+ error String?
+ purchaseId String? @unique
+ createdAt DateTime @default(now())
+ @@unique([tenantId,storeId,externalId])
+}
+model InventoryLayer {
+ id String @id @default(uuid())
+ tenantId String
+ storeId String
+ warehouseId String
+ itemId String
+ purchaseLineId String? @unique
+ sourceLayerId String?
+ documentId String?
+ quantity Decimal @db.Decimal(24,6)
+ cost Decimal @db.Decimal(24,6)
+ remaining Decimal @db.Decimal(24,6)
+ remainingCost Decimal @db.Decimal(24,6)
+ batchCode String?
+ expiresAt DateTime? @db.Date
+ acquiredAt DateTime @default(now())
+ createdAt DateTime @default(now())
+ @@index([tenantId,storeId,warehouseId,itemId,acquiredAt])
+}
+model InventoryDocument {
+ id String @id @default(uuid())
+ tenantId String
+ storeId String
+ targetStoreId String?
+ kind String
+ status String @default("DRAFT")
+ version Int @default(1)
+ businessDate DateTime @db.Date
+ input Json
+ resolution Json?
+ createdAt DateTime @default(now())
+ postedAt DateTime?
+ @@index([tenantId,storeId,id])
+}
+model InventoryEntry {
+ id String @id @default(uuid())
+ tenantId String
+ storeId String
+ warehouseId String
+ itemId String
+ layerId String
+ documentId String?
+ sourceEventId String?
+ action String
+ quantity Decimal @db.Decimal(24,6)
+ cost Decimal @db.Decimal(24,6)
+ businessDate DateTime @db.Date
+ createdAt DateTime @default(now())
+ @@index([tenantId,storeId,warehouseId,itemId])
+}
+model InventoryTransit {
+ id String @id @default(uuid())
+ tenantId String
+ storeId String
+ targetStoreId String
+ documentId String
+ sourceLayerId String
+ targetItemId String
+ targetWarehouseId String
+ quantity Decimal @db.Decimal(24,6)
+ cost Decimal @db.Decimal(24,6)
+ remaining Decimal @db.Decimal(24,6)
+ remainingCost Decimal @db.Decimal(24,6)
+ version Int @default(1)
+ @@index([tenantId,targetStoreId])
+}
+model TransitEvent {
+ id String @id @default(uuid())
+ tenantId String
+ transitId String
+ kind String
+ quantity Decimal @db.Decimal(24,6)
+ cost Decimal @db.Decimal(24,6)
+ actorId String
+ businessDate DateTime @db.Date
+ reason String
+ attachmentId String
+ createdAt DateTime @default(now())
+}
+model PurchaseLine {
+ id String @id @default(uuid())
+ tenantId String
+ storeId String
+ purchaseId String
+ itemId String
+ warehouseId String
+ quantity Decimal @db.Decimal(24,6)
+ returnedQuantity Decimal @default(0) @db.Decimal(24,6)
+ remainingQuantity Decimal @db.Decimal(24,6)
+ payable Decimal @db.Decimal(24,6)
+ budget Decimal @db.Decimal(24,6)
+ cost Decimal @db.Decimal(24,6)
+ returnedPayable Decimal @default(0) @db.Decimal(24,6)
+ returnedBudget Decimal @default(0) @db.Decimal(24,6)
+ returnedCost Decimal @default(0) @db.Decimal(24,6)
+ snapshot Json
+ createdAt DateTime @default(now())
+ @@index([tenantId,storeId,purchaseId])
+}
+model PurchaseEvent {
+ id String @id @default(uuid())
+ tenantId String
+ storeId String
+ purchaseId String
+ kind String
+ businessDate DateTime @db.Date
+ budgetMonth String
+ reason String
+ attachmentId String?
+ details Json
+ payableDelta Decimal @db.Decimal(24,6)
+ budgetDelta Decimal @db.Decimal(24,6)
+ costDelta Decimal @db.Decimal(24,6)
+ createdAt DateTime @default(now())
+ @@index([tenantId,storeId,purchaseId])
+}
+model StockMovement {
+ id String @id @default(uuid())
+ tenantId String
+ storeId String
+ eventId String
+ lineId String
+ itemId String
+ warehouseId String
+ quantity Decimal @db.Decimal(24,6)
+ cost Decimal @db.Decimal(24,6)
+ createdAt DateTime @default(now())
+ @@unique([eventId,lineId])
+ @@index([tenantId,storeId,warehouseId,itemId])
+}
+model PaymentRecord {
+ id String @id @default(uuid())
+ tenantId String
+ storeId String
+ purchaseId String
+ kind String
+ amount Decimal @db.Decimal(24,6)
+ originalId String?
+ attachmentId String
+ businessDate DateTime @db.Date
+ reason String
+ createdAt DateTime @default(now())
+ @@index([tenantId,storeId,purchaseId])
+}
+model PurchaseInvoice {
+ id String @id @default(uuid())
+ tenantId String
+ storeId String
+ supplierId String
+ number String
+ amount Decimal @db.Decimal(24,6)
+ attachmentId String
+ createdAt DateTime @default(now())
+ @@unique([tenantId,storeId,supplierId,number])
+}
+model PurchaseInvoiceLink {
+ id String @id @default(uuid())
+ tenantId String
+ storeId String
+ purchaseId String
+ invoiceId String
+ amount Decimal @db.Decimal(24,6)
+ @@unique([purchaseId,invoiceId])
 }

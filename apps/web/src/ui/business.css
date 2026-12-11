@@ -1,0 +1,27 @@
+/* Kit supplies the dialog shell; business forms supply their own inset and scroll area. */
+.business-modal-body {
+  padding: 0 24px 24px;
+  overflow: auto;
+  min-height: 0;
+  overscroll-behavior: contain;
+}
+.business-modal-body > .ant-form > .ant-form-item:last-child {
+  margin-bottom: 0;
+}
+.business-modal-body > .ant-alert {
+  margin-bottom: 24px;
+}
+@media (max-width: 767px) {
+  .business-form-dialog .ant-modal {
+    top: 0;
+    margin: 0;
+    padding-bottom: 0;
+  }
+  /* Cancel the legacy Demo mobile inset; the shared form body owns it. */
+  .business-form-dialog .ant-modal [class*="contentInner"] {
+    padding: 0;
+  }
+  .business-modal-body {
+    padding: 0 24px max(24px, env(safe-area-inset-bottom));
+  }
+}

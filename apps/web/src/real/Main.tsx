@@ -1,25 +1,19 @@
+import { Input, Select, Tag, Alert, Button } from "../ui";
 import React, { useEffect, useState } from "react";
 import ReactDOM from "react-dom/client";
 import {
-  Alert,
   App,
-  Button,
   Card,
   ConfigProvider,
   Form,
-  Input,
-  Layout,
-  Menu,
   Modal,
-  Select,
   Space,
   Spin,
   Table,
-  Tag,
   Typography,
   Upload,
   Switch,
-} from "antd";
+} from "../ui/business";
 import zhCN from "antd/locale/zh_CN";
 import type {
   SessionView,
@@ -29,7 +23,13 @@ import type {
 } from "../../../../packages/contracts";
 import { command, list, login, logout, request, session } from "./http";
 import { theme } from "../ui/theme";
+import "../styles.css";
 import "./real.css";
+import { BusinessShell } from "./BusinessShell";
+import { Purchases } from "./Purchases";
+import { P3Workspace } from "./P3Workspace";
+import { PosWorkspace } from "./PosWorkspace";
+import { PlanningWorkspace } from "./PlanningWorkspace";
 type Field = {
   name: string;
   label: string;
@@ -157,7 +157,7 @@ const definitions: Record<Resource, { label: string; fields: Field[] }> = {
       },
       {
         name: "priceBasisAmount",
-        label: "计价金额",
+        label: "未税计价金额",
         required: true,
         placeholder: "3斤10元：填10",
       },
@@ -593,6 +593,27 @@ const capLabels: Record<Capability, string> = {
   "attachments.view": "查看凭证",
   "audit.view": "查看审计",
   "security.manage": "管理权限",
+  "purchase.view": "查看采购与来源结算",
+  "purchase.edit": "录入采购与关联发票",
+  "purchase.approve": "审核采购、退货及撤销",
+  "purchase.backdate": "补录历史业务日期",
+  "purchase.configure": "配置采购金额口径",
+  "payments.record": "登记付款、退款及冲销",
+  "procurement.manage": "采购申请、订单与分批收货",
+  "inventory.view": "查看库存与调拨",
+  "inventory.edit": "录入库存业务",
+  "inventory.approve": "审核库存、调拨与差异",
+  "inventory.backdate": "补录历史库存业务",
+  "pos.view": "POS销售与成本查看",
+  "pos.configure": "POS连接与成本卡配置",
+  "pos.sync": "POS事实接收与异常处理",
+  "pos.process": "POS扣料与失败补扣",
+  "pos.return": "POS实际物料退库",
+  "planning.view": "预测与采购建议查看",
+  "planning.configure": "规划策略与到货依据维护",
+  "planning.calculate": "运行本地预测及建议",
+  "planning.confirm": "人工确认建议为申请草稿",
+  "assistant.use": "受控助手草稿与查数",
 };
 function Security({ store }: { store: string }) {
   const [data, setData] = useState<{
@@ -881,6 +902,23 @@ function Workspace() {
         (k !== "agreements" || caps.includes("prices.view")),
   );
   const items = [
+    ...(caps.includes("planning.view") && caps.includes("prices.view")
+      ? [{ key: "planning", label: "预测与采购建议（本地）" }]
+      : []),
+    ...(caps.includes("pos.view") && caps.includes("prices.view")
+      ? [{ key: "pos", label: "POS销售与成本毛利" }]
+      : []),
+    ...(caps.includes("procurement.manage") &&
+    caps.includes("purchase.view") &&
+    caps.includes("prices.view")
+      ? [{ key: "procurement", label: "采购申请与订单" }]
+      : []),
+    ...(caps.includes("inventory.view") && caps.includes("prices.view")
+      ? [{ key: "inventory", label: "库存与调拨" }]
+      : []),
+    ...(caps.includes("purchase.view") && caps.includes("prices.view")
+      ? [{ key: "purchases", label: "采购入库与结算" }]
+      : []),
     ...resources.map((key) => ({ key, label: definitions[key].label })),
     ...(caps.includes("attachments.view") || caps.includes("attachments.upload")
       ? [{ key: "files", label: "门店凭证" }]
@@ -896,87 +934,88 @@ function Workspace() {
   ];
   const active = items.some((x) => x.key === section) ? section : items[0]?.key;
   return (
-    <Layout className="p1-layout">
-      <Layout.Sider
-        theme="light"
-        width={230}
-        breakpoint="lg"
-        collapsedWidth={0}
-      >
-        <div className="p1-brand">
-          门店供应链 <Tag color="blue">P1</Tag>
-        </div>
-        <Menu
-          selectedKeys={active ? [active] : []}
-          items={items}
-          onClick={({ key }) => setSection(key)}
+    <BusinessShell
+      items={items}
+      active={active}
+      onSelect={setSection}
+      storeName={store?.name || "门店供应链"}
+      storePicker={
+        <Select
+          aria-label="当前门店"
+          value={storeId || undefined}
+          style={{ width: "100%" }}
+          options={current.stores.map((s) => ({
+            value: s.id,
+            label: s.name,
+          }))}
+          onChange={(v) => {
+            setStoreId(v);
+            setSection("warehouses");
+          }}
         />
-      </Layout.Sider>
-      <Layout>
-        <Layout.Header className="p1-header">
-          <Space>
-            <strong>{current.tenant.name}</strong>
-            <Select
-              aria-label="当前门店"
-              value={storeId || undefined}
-              style={{ minWidth: 180 }}
-              options={current.stores.map((s) => ({
-                value: s.id,
-                label: s.name,
-              }))}
-              onChange={(v) => {
-                setStoreId(v);
-                setSection("warehouses");
-              }}
-            />
-          </Space>
-          <Space>
-            <span>{current.user.name}</span>
-            <PasswordChange done={() => setCurrent(null)} />
-            <Button
-              onClick={async () => {
-                try {
-                  await logout();
-                  setCurrent(null);
-                } catch (e) {
-                  setFatal((e as Error).message);
-                }
-              }}
-            >
-              退出登录
-            </Button>
-          </Space>
-        </Layout.Header>
-        <Layout.Content className="p1-content">
-          {fatal && <Alert type="error" message={fatal} />}
-          <Alert
-            type="info"
-            showIcon
-            message="基础资料工作台"
-            description="当前已接入真实数据库。采购、收货、库存过账及付款业务将在后续阶段开放。"
-          />
-          {!store ? (
-            <Card>当前账号尚未获门店授权，请联系管理员。</Card>
-          ) : !active ? (
-            <Card>暂无可访问功能。</Card>
-          ) : active === "security" ? (
-            <Security key={store.id} store={store.id} />
-          ) : active === "files" ? (
-            <Files key={store.id} store={store.id} caps={caps} />
-          ) : active === "audit" ? (
-            <Audit key={store.id} store={store.id} />
-          ) : (
-            <Records
-              key={store.id + active}
-              store={store.id}
-              kind={active as Resource}
-              caps={caps}
-              currency={store.currency}
-            />
-          )}
-        </Layout.Content>
-      </Layout>
-    </Layout>
+      }
+      account={
+        <>
+          <span className="business-tenant" title={current.tenant.name}>
+            {current.tenant.name}
+          </span>{" "}
+          <span>{current.user.name}</span>
+          <PasswordChange done={() => setCurrent(null)} />
+          <Button
+            onClick={async () => {
+              try {
+                await logout();
+                setCurrent(null);
+              } catch (e) {
+                setFatal((e as Error).message);
+              }
+            }}
+          >
+            退出登录
+          </Button>
+        </>
+      }
+    >
+      {fatal && <Alert type="error" message={fatal} />}
+      {!store ? (
+        <Card>当前账号尚未获门店授权，请联系管理员。</Card>
+      ) : !active ? (
+        <Card>暂无可访问功能。</Card>
+      ) : active === "planning" ? (
+        <PlanningWorkspace key={store.id} store={store} />
+      ) : active === "pos" ? (
+        <PosWorkspace key={store.id} store={store} />
+      ) : active === "procurement" || active === "inventory" ? (
+        <P3Workspace
+          key={store.id + active}
+          store={store}
+          caps={caps}
+          stores={current.stores}
+          section={active}
+        />
+      ) : active === "purchases" ? (
+        <Purchases
+          key={store.id}
+          store={store.id}
+          caps={caps}
+          timeZone={store.timeZone}
+        />
+      ) : active === "security" ? (
+        <Security key={store.id} store={store.id} />
+      ) : active === "files" ? (
+        <Files key={store.id} store={store.id} caps={caps} />
+      ) : active === "audit" ? (
+        <Audit key={store.id} store={store.id} />
+      ) : (
+        <Records
+          key={store.id + active}
+          store={store.id}
+          kind={active as Resource}
+          caps={caps}
+          currency={store.currency}
+        />
+      )}
+    </BusinessShell>
   );
 }
 ReactDOM.createRoot(document.getElementById("root")!).render(

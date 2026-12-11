@@ -1,9 +1,3 @@
-body {
-  margin: 0;
-  background: #f5f6f8;
-  color: #202939;
-  font-family: Inter, "Microsoft Yahei", sans-serif;
-}
 .p1-layout {
   min-height: 100vh;
 }
@@ -34,10 +28,10 @@ body {
   gap: 16px;
 }
 .p1-content {
-  padding: 28px;
+  padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 8px;
 }
 .p1-title {
   display: flex;
@@ -64,6 +58,108 @@ pre {
     padding: 12px;
   }
   .p1-content {
+    padding: 0;
+  }
+}
+
+.business-shell .sidebar {
+  overflow-y: auto;
+}
+.business-shell .nav-inner {
+  min-height: calc(100dvh - 32px);
+  height: auto;
+}
+.business-store-picker {
+  padding-top: 16px;
+}
+.business-nav-item.ant-btn {
+  display: flex;
+  justify-content: flex-start;
+  width: 100%;
+  min-height: 48px;
+  height: auto;
+  padding: 10px 12px;
+  white-space: normal;
+  text-align: left;
+  font-size: 16px;
+  font-weight: 500;
+}
+.business-nav-item.active.ant-btn {
+  color: #1677ff;
+  background: rgba(0, 0, 0, 0.06);
+}
+.business-account {
+  margin-top: auto;
+  padding: 16px 8px 0;
+  font-size: 12px;
+  color: #777;
+}
+.business-tenant {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 190px;
+}
+.business-account .ant-btn {
+  font-size: 14px;
+}
+.business-shell .ant-card {
+  border: 0;
+  border-radius: 16px;
+  box-shadow: none;
+}
+.business-shell .ant-card-head {
+  padding: 24px 24px 0;
+  min-height: 72px;
+  border-bottom: 0;
+}
+.business-shell .ant-card-head-wrapper {
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.business-shell .ant-card-head-title {
+  font-size: 17px;
+  font-weight: 600;
+  white-space: normal;
+}
+.business-shell .ant-card-extra {
+  margin-inline-start: 0;
+  max-width: 100%;
+}
+.business-shell .ant-card-extra .ant-space {
+  flex-wrap: wrap;
+}
+.business-shell .ant-card-body {
+  padding: 24px;
+}
+.business-shell .ant-table-wrapper,
+.ant-drawer-body .ant-table-wrapper {
+  overflow-x: auto;
+}
+.business-shell .ant-table-thead > tr > th {
+  font-weight: 500;
+}
+.business-shell .ant-table-pagination {
+  margin-bottom: 0;
+}
+.ant-drawer-body > .ant-space {
+  margin: 20px 0;
+}
+.ant-drawer-body > .ant-table-wrapper {
+  margin-top: 16px;
+}
+@media (max-width: 767px) {
+  .business-shell main {
+    padding: 8px;
+  }
+  .business-shell .ant-card-head {
+    padding: 16px 16px 0;
+  }
+  .business-shell .ant-card-body {
     padding: 16px;
+  }
+  .business-shell .ant-card-extra .ant-space {
+    gap: 8px !important;
   }
 }

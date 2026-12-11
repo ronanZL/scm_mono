@@ -381,6 +381,7 @@ test("P1 real PostgreSQL API boundaries", async (t) => {
         where: { userId: { in: users.map((u) => u.id) } },
       });
       for (const model of [
+      db.transitEvent, db.inventoryEntry, db.inventoryTransit, db.inventoryLayer, db.inventoryDocument, db.procurementShipment, db.orderBudgetEvent,
         db.attachment,
         db.operation,
         db.auditEvent,

@@ -3,6 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "upgrade:local-p5": "npm run build && node --env-file=.env dist/src/upgrade-local-p5.js",
+    "upgrade:local-p4": "npm run build && node --env-file=.env dist/src/upgrade-local-p4.js",
+    "upgrade:local-p3": "npm run build && node --env-file=.env dist/src/upgrade-local-p3.js",
+    "upgrade:local-p2": "npm run build && node --env-file=.env dist/src/upgrade-local-p2.js",
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint src test",

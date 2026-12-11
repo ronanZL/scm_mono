@@ -89,6 +89,7 @@ export class MasterService {
     key: unknown,
     body: unknown,
     fn: (tx: Tx) => Promise<T>,
+    lockStores: string[] = [],
   ) {
     const operationKey = z
       .string()
@@ -121,7 +122,10 @@ export class MasterService {
                 );
               return existing.result;
             }
-            await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${p.tenantId + storeId}))::text`;
+            for (const lockedStore of [
+              ...new Set([storeId, ...lockStores]),
+            ].sort())
+              await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${p.tenantId + lockedStore}))::text`;
             const result = await fn(tx);
             await tx.operation.create({
               data: {
@@ -194,6 +198,22 @@ export class MasterService {
         if (data.itemId) await ref(data.itemId, "items");
         if (data.unitId) await ref(data.unitId, "units");
         if (data.categoryId) await ref(data.categoryId, "categories");
+        if (
+          kind === "items" &&
+          previous &&
+          (previous as any).data.unitId !== data.unitId &&
+          ((await tx.inventoryLayer.count({
+            where: { tenantId: p.tenantId, storeId, itemId: previous.id },
+          })) ||
+            (await tx.inventoryTransit.count({
+              where: {
+                tenantId: p.tenantId,
+                targetStoreId: storeId,
+                targetItemId: previous.id,
+              },
+            })))
+        )
+          fail("UNIT_IN_USE", "物品已有库存来源记录，不能更换库存基本单位");
         if (kind === "conversions") {
           const item = await ref(data.itemId, "items");
           if ((item.data as any).unitId === data.unitId)
@@ -432,10 +452,13 @@ export class MasterController {
   ) {
     await this.access.require(req.principal, store, "masterdata.view");
     return {
-      phase: "P1",
-      postingEnabled: false,
-      pendingRules: ["R01", "R02", "R03", "R04", "R05"],
-      message: "基础资料可维护；采购过账、预算占用及库存计价尚未开放。",
+      phase: "P3",
+      postingEnabled: !!(await this.db.purchasePolicy.findUnique({
+        where: { storeId: store },
+      })),
+      pendingRules: ["R04"],
+      message:
+        "直接采购须先配置税额成本归属与舍入方式；审核校验协议、库存和预算。R04仅涉及后续预测。",
     };
   }
 }

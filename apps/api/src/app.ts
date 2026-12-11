@@ -9,13 +9,26 @@ import { MasterController, MasterService } from "./master";
 import { SecurityController } from "./security";
 import { AttachmentController } from "./attachments";
 import { Errors } from "./errors";
+import { InventoryController, InventoryService } from "./inventory";
+import { ProcurementController, ProcurementService } from "./procurement";
+import { InventoryEngine } from "./inventory-engine";
 import { config } from "./config";
+import { PurchaseController, PurchaseService } from "./purchase";
+import { PosController, PosService } from "./pos";
+import { PlanningController, PlanningService } from "./planning";
 @Controller("health")
 class HealthController {
   constructor(private readonly db: Database) {}
   @Get() async health() {
     await this.db.$queryRaw`SELECT 1`;
-    return { ok: true, phase: "P1" };
+    return {
+      ok: true,
+      phase: "P6_LOCAL",
+      realPosIntegrationVerified: false,
+      thousandModelEnabled: false,
+      externalAIValidated: false,
+      productionReady: false,
+    };
   }
 }
 @Module({
@@ -25,8 +38,24 @@ class HealthController {
     MasterController,
     SecurityController,
     AttachmentController,
+    PurchaseController,
+    InventoryController,
+    ProcurementController,
+    PosController,
+    PlanningController,
   ],
-  providers: [Database, Access, AuthGuard, MasterService],
+  providers: [
+    Database,
+    Access,
+    AuthGuard,
+    MasterService,
+    PurchaseService,
+    InventoryEngine,
+    InventoryService,
+    ProcurementService,
+    PosService,
+    PlanningService,
+  ],
 })
 export class AppModule {}
 export async function createApp() {

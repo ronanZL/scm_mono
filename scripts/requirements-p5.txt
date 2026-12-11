@@ -1,0 +1,2 @@
+# IANA data for Windows zoneinfo; isolated local P5 runtime.
+tzdata==2025.2
